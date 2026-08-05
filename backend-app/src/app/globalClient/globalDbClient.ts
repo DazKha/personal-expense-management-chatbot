@@ -7,9 +7,7 @@ const mongoPromise = (async () => {
     return globalForMongo.mongo;
   }
 
-  const client = new MongoClient(MONGODB_ENDPOINT!, {
-    tls: true,
-  });
+  const client = new MongoClient(MONGODB_ENDPOINT!);
   await client.connect();
   if (ENV === "DEV") globalForMongo.mongo = client;
   return client;
