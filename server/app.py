@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 import torch
 import os
+import gradio as gr
 from transformers import AutoTokenizer
 from model_def import VSLIM
 from underthesea import word_tokenize
@@ -114,14 +115,10 @@ def build_response_schema(utterance: str, result: dict):
     return {"intents": intents, "entities": entities}
 
 
+# --- FastAPI endpoints ---
 @app.get("/health")
 def health():
     return {"status": "ok", "device": device}
-
-
-@app.get("/")
-def home():
-    return {"message": "VSLIM Expense NER API is running"}
 
 
 @app.post("/parse")
@@ -130,3 +127,23 @@ async def parse(req: ParseIn):
     tokens = tokenize_underthesea_seqin(text)
     result = predictor.predict_single(tokens, threshold=0.5)
     return build_response_schema(text, result)
+
+
+# --- Gradio UI ---
+def gradio_predict(utterance):
+    text = utterance.strip()
+    tokens = tokenize_underthesea_seqin(text)
+    result = predictor.predict_single(tokens, threshold=0.5)
+    return build_response_schema(text, result)
+
+
+demo = gr.Interface(
+    fn=gradio_predict,
+    inputs=gr.Textbox(label="Utterance", placeholder="Nhập câu tiếng Việt..."),
+    outputs=gr.JSON(label="Parsed Result"),
+    title="VSLIM Expense NER",
+    description="Vietnamese multi-intent NER for expense tracking"
+)
+
+# Mount Gradio alongside FastAPI
+app = gr.mount_gradio_app(app, demo, path="/")

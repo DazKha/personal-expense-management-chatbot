@@ -6,3 +6,4 @@ pydantic
 underthesea==6.8.4
 pytorch-crf
 seqeval
+gradio
