@@ -31,6 +31,7 @@ FROM node:${NODE_VERSION}-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=PROD
 ENV ENV=PROD
+ENV NODE_OPTIONS="--tls-min-v1.2"
 
 RUN apt-get update -y && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
 
