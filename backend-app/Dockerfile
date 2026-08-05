@@ -1,5 +1,5 @@
 # ---- Base versions (adjust Node LTS as needed) ----
-ARG NODE_VERSION=20
+ARG NODE_VERSION=18
 
 # ---- 1) Dependencies layer ----
 FROM node:${NODE_VERSION}-slim AS deps
