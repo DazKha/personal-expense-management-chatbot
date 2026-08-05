@@ -2,7 +2,7 @@
 ARG NODE_VERSION=22
 
 # ---- 1) Dependencies layer ----
-FROM node:${NODE_VERSION}-alpine AS deps
+FROM node:${NODE_VERSION}-slim AS deps
 WORKDIR /app
 
 # Copy manifest files first (better caching)
@@ -12,7 +12,7 @@ COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile --ignore-optional --production=false
 
 # ---- 2) Build layer (for TypeScript/bundled apps) ----
-FROM node:${NODE_VERSION}-alpine AS build
+FROM node:${NODE_VERSION}-slim AS build
 WORKDIR /app
 
 # Copy dependencies from deps
@@ -27,10 +27,12 @@ COPY . .
 RUN yarn build
 
 # ---- 3) Runtime ----
-FROM node:${NODE_VERSION}-alpine AS runtime
+FROM node:${NODE_VERSION}-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=PROD
 ENV ENV=PROD
+
+RUN apt-get update -y && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
 
 # Use non-root user for security
 USER node
