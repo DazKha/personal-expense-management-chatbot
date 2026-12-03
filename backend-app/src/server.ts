@@ -7,11 +7,13 @@ import * as Utils from "./app/utils";
 import * as Middlewares from "./app/middleware/index";
 import { cache } from "./app/globalClient";
 
+import { copilot } from "./copilot/router";
 const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cors({ origin: "*" }));
+app.use("/copilot-api", copilot);
 
 // app.use(Middlewares.disableCors);
 

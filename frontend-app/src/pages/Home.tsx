@@ -393,6 +393,7 @@ export default function Home() {
 
       {/* Navigation Tabs */}
       <div className="nav-tabs">
+        <button className="nav-tab" onClick={() => navigate("/copilot")}>Copilot</button>
         <button className="nav-tab active">Lịch</button>
         <button 
           className="nav-tab" 
